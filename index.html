@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مختبر جدولة قرص التخزين وحركة رأس القراءة | Disk Scheduling & Seek Lab — المبرمج مرتضى</title>
+<meta name="description" content="جدولة قرص حقيقية بالمتصفح: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK على طابور طلباتك. Real disk scheduling by Programmer Mortada.">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#060a18;color:#eef2ff;min-height:100vh;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 85% -5%,rgba(14,165,233,.4),transparent 60%),radial-gradient(650px 420px at 5% 10%,rgba(139,92,246,.38),transparent 60%),radial-gradient(600px 500px at 50% 110%,rgba(239,68,68,.2),transparent 60%),#060a18;z-index:-2}
+.gridbg{position:fixed;inset:0;z-index:-1;opacity:.15;background-image:linear-gradient(rgba(148,163,255,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,255,.25) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(ellipse at 50% 0%,#000 30%,transparent 75%)}
+.wrap{max-width:1180px;margin:auto;padding:18px 16px 90px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 0}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:54px;height:54px;border-radius:50%;background:conic-gradient(from 20deg,#0ea5e9,#8b5cf6,#22d3ee,#0ea5e9);display:grid;place-items:center;box-shadow:0 10px 30px rgba(14,165,233,.45);animation:spin 14s linear infinite}
+.logo i{width:20px;height:20px;border-radius:50%;background:#060a18;border:3px solid rgba(255,255,255,.85);display:block}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+h1{font-size:clamp(23px,4.5vw,39px);margin:0;line-height:1.3}.grad{background:linear-gradient(90deg,#38bdf8,#a78bfa,#f87171);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#b9c4e8;margin:6px 0 0;max-width:780px;line-height:1.7}
+button,select,input,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;transition:transform .18s,box-shadow .18s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.97)}
+.btn{background:linear-gradient(90deg,#0369a1,#6d28d9);color:#fff;box-shadow:0 8px 24px rgba(14,165,233,.4)}
+.ghost{background:rgba(255,255,255,.08);color:#eef2ff;border:1px solid rgba(255,255,255,.18)}
+.card{background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:18px;backdrop-filter:blur(14px);box-shadow:0 18px 45px rgba(0,0,0,.35);margin:16px 0;animation:rise .6s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.card h2{margin:0 0 6px;font-size:20px;display:flex;gap:9px;align-items:center}.hint{color:#aebadd;font-size:14px;line-height:1.75;margin:0 0 12px}
+.ic{width:26px;height:26px;flex:none}.arm{transform-origin:4px 20px;animation:arm 2.6s ease-in-out infinite}@keyframes arm{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(13deg)}}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:rgba(8,13,32,.58);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:14px;position:relative;overflow:hidden}
+.kpi:after{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:linear-gradient(#38bdf8,#a78bfa)}
+.kpi b{font-size:clamp(19px,3vw,29px);display:block;font-variant-numeric:tabular-nums}.kpi span{color:#aebadd;font-size:13px;line-height:1.5;display:block}
+.kpi.good:after{background:linear-gradient(#34d399,#22d3ee)}.kpi.warn:after{background:linear-gradient(#f59e0b,#ef4444)}
+textarea{width:100%;min-height:74px;font-size:16px;background:rgba(5,8,20,.72);color:#e6ecff;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:12px;direction:ltr;text-align:left;font-family:ui-monospace,Consolas,monospace}
+select,input[type=number]{min-height:44px;background:rgba(5,8,20,.78);color:#fff;border:1px solid rgba(255,255,255,.22);border-radius:10px;padding:9px 10px;max-width:100%}
+input[type=number]{width:110px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}.row label{color:#c6d0f2;font-size:14px}
+.algos{display:flex;gap:8px;flex-wrap:wrap}.algo{padding:11px 15px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.07);color:#dbe4ff;border:1px solid rgba(255,255,255,.18);font-weight:800}
+.algo.on{background:linear-gradient(90deg,#0284c7,#8b5cf6);color:#fff;border-color:transparent;box-shadow:0 8px 22px rgba(14,165,233,.4)}
+.charts{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}canvas{width:100%;height:300px;display:block;background:rgba(5,8,20,.55);border:1px solid rgba(255,255,255,.12);border-radius:14px}
+.chart-t{font-weight:800;margin:0 0 8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.1);text-align:start;font-variant-numeric:tabular-nums}
+th{color:#7dd3fc}tr.best td{background:rgba(52,211,153,.1)}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:rgba(52,211,153,.18);color:#6ee7b7}
+.bar{height:9px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#8b5cf6);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.log{background:rgba(5,8,20,.62);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px;max-height:170px;overflow:auto;font-size:13px;line-height:1.9;color:#c6d0f2}
+footer{text-align:center;color:#93a3cf;line-height:2;padding:26px 10px}footer a{color:#7dd3fc;text-decoration:none;font-weight:700;display:inline-block;padding:6px 2px}
+.stale{background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.55);color:#fcd34d;border-radius:12px;padding:9px 13px;font-weight:700;margin:0 0 12px}
+.err{color:#fca5a5;font-weight:700}.ok{color:#6ee7b7;font-weight:700}
+.seq{font-family:ui-monospace,Consolas,monospace;direction:ltr;text-align:left;background:rgba(5,8,20,.6);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:11px 13px;line-height:1.9;word-break:break-word}
+@media(max-width:860px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+:focus-visible{outline:3px solid #22d3ee;outline-offset:2px}
+#sabBtn{position:fixed;bottom:20px;inset-inline-end:20px;width:66px;height:66px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a8a,#ef4444 55%,#b91c1c);box-shadow:0 14px 34px rgba(239,68,68,.55),inset -6px -8px 16px rgba(0,0,0,.3),inset 6px 8px 14px rgba(255,255,255,.35);z-index:60;display:grid;place-items:center;padding:0}
+#sabBtn:hover{transform:scale(1.07)}#sabBtn .eyes{display:flex;gap:13px}
+.eye{width:13px;height:17px;background:#fff;border-radius:50%;position:relative;overflow:hidden;box-shadow:inset 0 0 3px rgba(0,0,0,.35)}
+.pupil{position:absolute;width:7px;height:7px;background:#111827;border-radius:50%;left:3px;top:5px;transition:transform .08s linear}
+#sabPanel{position:fixed;bottom:98px;inset-inline-end:20px;width:min(380px,calc(100vw - 32px));max-height:min(560px,calc(100dvh - 118px));visibility:hidden;display:flex;flex-direction:column;background:linear-gradient(165deg,rgba(24,28,60,.97),rgba(8,12,30,.97));border:1px solid rgba(125,211,252,.45);border-radius:22px;box-shadow:0 26px 60px rgba(0,0,0,.6);z-index:61;opacity:0;transform:translateY(18px) scale(.96);pointer-events:none;transition:.32s cubic-bezier(.2,.9,.3,1.2)}
+#sabPanel.open{opacity:1;transform:none;pointer-events:auto;visibility:visible}
+.sab-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.12)}
+.sab-ball{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#ff8a8a,#ef4444 55%,#b91c1c);display:grid;place-items:center;flex:none}
+.sab-ball .eyes{display:flex;gap:7px}.sab-ball .eye{width:8px;height:11px}.sab-ball .pupil{width:4.5px;height:4.5px;left:1.8px;top:3.2px}
+#sabMsgs{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.75}
+.msg{padding:9px 12px;border-radius:15px;max-width:88%;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(255,255,255,.09);align-self:flex-start;border-end-start-radius:4px}
+.msg.me{background:linear-gradient(90deg,#0284c7,#7c3aed);align-self:flex-end;border-end-end-radius:4px}
+.sab-quick{display:flex;gap:7px;flex-wrap:wrap;padding:0 14px 10px}.sab-quick button{font-size:12.5px;padding:10px 12px;min-height:44px;background:rgba(255,255,255,.09);color:#dbe4ff;border:1px solid rgba(255,255,255,.18)}
+.sab-in{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.12)}
+.sab-in input{flex:1;min-height:44px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:12px;padding:10px;min-width:0}
+.typing i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#f87171;margin-inline-end:4px;animation:tp 1s infinite}.typing i:nth-child(2){animation-delay:.18s}.typing i:nth-child(3){animation-delay:.36s}
+@keyframes tp{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-5px);opacity:1}}
+</style></head><body><div class="gridbg"></div><div class="wrap">
+<header><div class="brand"><div class="logo" aria-hidden="true"><i></i></div>
+<div><h1 data-i="title"></h1><p class="sub" data-i="sub"></p></div></div>
+<button class="ghost" id="langBtn">English</button></header>
+
+<section class="card" aria-label="dashboard"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg><span data-i="dash"></span></h2>
+<p class="hint" data-i="dashHint"></p><p class="stale" id="staleBanner" hidden></p><div class="kpis" id="kpis"></div></section>
+
+<section class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="2"><circle cx="15" cy="9" r="6.5"/><circle cx="15" cy="9" r="1.6" fill="#a78bfa"/><g class="arm"><path d="M4 20 13 11"/></g><circle cx="4" cy="20" r="1.8" fill="#a78bfa"/></svg><span data-i="inT"></span></h2>
+<p class="hint" data-i="inHint"></p>
+<textarea id="queue" spellcheck="false" aria-label="Request queue">98, 183, 37, 122, 14, 124, 65, 67</textarea>
+<div class="row">
+<label for="head" data-i="headL"></label><input type="number" id="head" value="53" min="0" step="1">
+<label for="disk" data-i="diskL"></label><input type="number" id="disk" value="200" min="2" step="1">
+<label for="dir" data-i="dirL"></label><select id="dir"><option value="up" data-i="up"></option><option value="down" data-i="down"></option></select>
+<label for="seekMs" data-i="seekL"></label><input type="number" id="seekMs" value="0.08" min="0" step="0.01">
+<label for="rotMs" data-i="rotL"></label><input type="number" id="rotMs" value="4.17" min="0" step="0.01">
+<label for="trMs" data-i="trL"></label><input type="number" id="trMs" value="0.5" min="0" step="0.1">
+</div>
+<div class="row"><b data-i="algoL"></b><div class="algos" id="algos" role="group" aria-label="Algorithm"></div></div>
+<div class="row"><button class="btn" id="runBtn"></button><button class="ghost" id="classicBtn"></button><button class="ghost" id="randBtn"></button>
+<label class="ghost" tabindex="0" role="button" id="uploadLbl" style="padding:10px 16px;border-radius:12px;cursor:pointer;font-weight:700"><span data-i="upload"></span><input type="file" id="file" accept=".csv,.txt" hidden></label>
+<span id="msg" aria-live="polite"></span></div>
+<p class="hint" data-i="convHint"></p></section>
+
+<section class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2"><path d="M3 19 8 7l4 8 3-5 6 9"/><circle cx="8" cy="7" r="1.6" fill="#f87171"/></svg><span data-i="chartsT"></span></h2>
+<div class="charts"><div><p class="chart-t" data-i="pathT"></p><canvas id="path" width="760" height="340" role="img" aria-label="Head movement path"></canvas></div>
+<div><p class="chart-t" data-i="cmpT"></p><canvas id="cmp" width="560" height="340" role="img" aria-label="Algorithm comparison"></canvas></div></div>
+<p class="hint" id="verdict" aria-live="polite"></p>
+<div class="seq" id="seq" aria-live="polite"></div></section>
+
+<section class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2"><path d="M4 5h16M4 12h16M4 19h16"/><path d="M9 3v18M16 3v18" opacity=".5"/></svg><span data-i="cmpTableT"></span></h2>
+<p class="hint" data-i="cmpHint"></p><div style="overflow:auto" tabindex="0"><table id="cmpTbl"></table></div></section>
+
+<section class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2"><path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><span data-i="stepsT"></span></h2>
+<div style="overflow:auto" tabindex="0"><table id="stepsTbl"></table></div>
+<div class="row"><button class="ghost" id="expCsv"></button><button class="ghost" id="expJson"></button><button class="ghost" id="copyBtn"></button><span id="copyMsg" aria-live="polite"></span></div></section>
+
+<section class="card"><h2><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#7dd3fc" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg><span data-i="logT"></span></h2><div class="log" id="log"></div></section>
+
+<footer><div data-i="credit"></div>
+<div><span data-i="contact"></span> 📸 <a href="https://instagram.com/hd34" target="_blank" rel="noopener">@hd34</a> ·
+📞 <a href="tel:+17633422732" dir="ltr">+17633422732</a> · <a href="tel:+447576061496" dir="ltr">+447576061496</a></div></footer>
+</div>
+
+<button id="sabBtn" aria-label="Sabouna AI" aria-haspopup="dialog" aria-expanded="false"><span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></button>
+<div id="sabPanel" role="dialog" aria-label="Sabouna AI"><div class="sab-head"><div class="sab-ball"><span class="eyes"><span class="eye"><span class="pupil"></span></span><span class="eye"><span class="pupil"></span></span></span></div>
+<b>صابونة AI · Sabouna AI</b><span style="flex:1"></span><button class="ghost" id="sabClose" aria-label="Close" style="padding:9px 14px;min-height:44px">✕</button></div>
+<div id="sabMsgs" aria-live="polite"></div><div class="sab-quick" id="sabQuick"></div>
+<div class="sab-in"><input id="sabInput" autocomplete="off"><button class="btn" id="sabSend"></button></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let lang="ar", ALGO="SCAN", RESULT=null, history=[], LOGENT=[], INVALID=false, greetEl=null, sabBusy=false;
+const ALGOS=["FCFS","SSTF","SCAN","C-SCAN","LOOK","C-LOOK"];
+const T={
+ar:{dir:"rtl",langBtn:"English",title:'مختبر جدولة قرص التخزين <span class="grad">وحركة رأس القراءة</span>',
+sub:"جدولة قرص حقيقية في متصفحك مثل مختبرات أنظمة تشغيل الجامعات الأمريكية: ست خوارزميات (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK) على طابور طلباتك أنت، بحركة رأس وانتظار وكفاءة محسوبة فعلياً — لا محاكاة شكلية ولا أرقام وهمية، وبياناتك لا تغادر جهازك (أسئلة صابونة العامة فقط تذهب لخادم صابونة).",
+dash:"لوحة التحكم — مؤشرات حقيقية من طابورك",dashHint:"كل رقم هنا محسوب من طابور الطلبات وموضع الرأس وحجم القرص أدناه، ويتحدث فوراً مع أي تغيير. الطابور الافتراضي هو مثال الكتب الجامعية الشهير (رأس 53، قرص 200 أسطوانة) لتجربته — استبدله بطلباتك.",
+inT:"طابور الطلبات وإعدادات القرص",inHint:"اكتب أسطوانات الطلبات مفصولة بفواصل أو مسافات أو أسطر (أعداد صحيحة داخل القرص، والتكرار مسموح ويُخدم بمسافة صفر). أو ارفع ملف CSV/TXT فيه الأرقام.",
+headL:"موضع الرأس",diskL:"أسطوانات القرص",dirL:"الاتجاه الابتدائي",up:"صاعد ↑ (نحو الأعلى)",down:"نازل ↓ (نحو الصفر)",
+seekL:"زمن البحث ms/أسطوانة",rotL:"زمن دوران متوسط ms",trL:"زمن نقل ms/طلب",algoL:"الخوارزمية المعروضة:",
+run:"احسب الجدولة",classic:"المثال الجامعي",rand:"طابور عشوائي (20)",upload:"رفع CSV/TXT",
+convHint:"اتفاقيات معلنة: SCAN يصل لنهاية القرص الفيزيائية قبل الانعكاس (إذا بقيت طلبات بالجهة الأخرى)، وLOOK ينعكس عند آخر طلب. C-SCAN/C-LOOK: قفزة العودة تُحسب ضمن حركة الرأس لأن الرأس يتحرك فعلياً. SSTF عند التعادل يختار الأسطوانة الأصغر. زمن الانتظار = حركة الرأس المتراكمة قبل خدمة الطلب. الوقت الكلي تقدير من مدخلاتك: بحث + دوران + نقل لكل طلب.",
+chartsT:"مسار حركة الرأس والمقارنة",pathT:"مسار الرأس خطوة بخطوة (الأسطوانة × الخطوة)",cmpT:"إجمالي حركة الرأس لكل خوارزمية",
+cmpTableT:"مقارنة الخوارزميات الست على نفس الطابور",cmpHint:"مرتبة من الأقل حركة. «الكفاءة» تقارن بالحد الأدنى النظري الدقيق لزيارة كل الطلبات على خط واحد. انتبه: الأقل حركة ليس دائماً الأعدل — راجع أقصى انتظار (خطر التجويع في SSTF).",
+stepsT:"خطوات الخوارزمية المعروضة",logT:"سجل الأحداث",
+credit:"المبرمج مرتضى / Programmer Mortada — مشروع حقيقي، لا محاكاة ولا بيانات وهمية",contact:"للتواصل:",
+kTotal:"إجمالي حركة الرأس (أسطوانة)",kAvg:"متوسط البحث/طلب",kWait:"متوسط الانتظار (أسطوانة)",kMaxWait:"أقصى انتظار (تجويع)",
+kTime:"الوقت الكلي التقديري",kTput:"الإنتاجية التقديرية",kEff:"الكفاءة مقابل الأمثل النظري",kBest:"الأفضل على طابورك",
+thAlgo:"الخوارزمية",thTotal:"إجمالي الحركة",thAvg:"متوسط/طلب",thWait:"متوسط انتظار",thMax:"أقصى انتظار",thEff:"الكفاءة",thBar:"الحركة النسبية",
+thStep:"الخطوة",thFrom:"من",thTo:"إلى (طلب/نهاية)",thDist:"المسافة",thCum:"المتراكم",thWaitC:"انتظار هذا الطلب",
+best:"الأفضل",endMark:"نهاية قرص",jumpMark:"قفزة عودة",
+expCsv:"تصدير الخطوات CSV",expJson:"تصدير النتائج JSON",copy:"نسخ الملخص",copied:"نُسخ الملخص ✓",
+emptyQ:"الطابور فارغ — اكتب طلباً واحداً على الأقل",badTok:"قيمة غير صالحة: ",outRange:"طلب خارج القرص (0–",headBad:"موضع الرأس خارج القرص",diskBad:"حجم القرص يجب أن يكون 2 على الأقل",tooMany:"الحد الأقصى 500 طلب في المتصفح",negTime:"الأزمنة لا تكون سالبة",
+loaded:"حُمّل ",reqs:" طلباً من الملف",randMade:"وُلّد طابور عشوائي من 20 طلباً داخل قرصك — أرقام مولّدة للتجربة، ليست قياسات قرص حقيقي",
+seqL:"ترتيب الخدمة: ",
+verdict:(a,b,c,d)=>"على طابورك: "+a+" هي الأقل حركة ("+b+" أسطوانة). الخوارزمية المعروضة "+c+" حركتها "+d+" أسطوانة. راجع أقصى انتظار قبل الحكم — SSTF سريعة لكنها قد تجوّع طلباً بعيداً.",
+send:"إرسال",ask:"اسأل صابونة عن المشروع أو نتائجك…",
+hello:"أهلاً! أنا صابونة AI 🔴 مساعدك داخل مختبر جدولة القرص. اسألني ما هذا المشروع، كيف تستخدمه، أو عن نتائج طابورك الحالي.",
+q1:"ما هذا المشروع؟",q2:"كيف أستخدمه؟",q3:"اشرح نتائجي",q4:"أي خوارزمية أفضل؟",
+unavail:"عذراً، صابونة غير متاحة حالياً للأسئلة العامة. جرّب بعد قليل — أسئلة المشروع وبياناتك تعمل محلياً دائماً.",
+logRun:(a,n,t)=>"حُسبت "+a+" على "+n+" طلباً: إجمالي الحركة "+t+" أسطوانة",
+logAlgo:a=>"عُرضت خوارزمية "+a,logLang:"بُدّلت اللغة إلى العربية",stale:"⚠️ المدخلات الحالية غير صالحة — المعروض هو آخر نتيجة صالحة، والتصدير والنسخ موقوفان حتى تصحّح الإدخال",emptyField:"حقل فارغ — املأ كل الحقول الرقمية",tooBig:"قيمة كبيرة جداً خارج النطاق المدعوم",noNums:"لم أجد أرقام طلبات صالحة في الملف — يجب أن يحتوي الملف أعداداً صحيحة فقط",fileBig:"الملف كبير جداً (الحد 1MB)",fixFirst:"مدخلاتك الحالية غير صالحة، فلا أعرض نتائج قديمة كأنها حالية. صحّح الإدخال أولاً ثم اسألني عن النتائج 🔴"},
+en:{dir:"ltr",langBtn:"العربية",title:'Disk Scheduling <span class="grad">& Seek Lab</span>',
+sub:"Real disk scheduling in your browser, like US university operating-systems labs: six algorithms (FCFS/SSTF/SCAN/C-SCAN/LOOK/C-LOOK) on your own request queue, with head movement, waiting and efficiency actually computed — no fake simulation, no invented numbers, and your data never leaves your device (only general Sabouna questions go to the Sabouna server).",
+dash:"Dashboard — real indicators from your queue",dashHint:"Every number here is computed from the request queue, head position and disk size below, and updates instantly with any change. The default queue is the famous textbook example (head 53, 200 cylinders) to try — replace it with your own requests.",
+inT:"Request queue & disk settings",inHint:"Type request cylinders separated by commas, spaces or lines (integers inside the disk; duplicates allowed and served at zero distance). Or upload a CSV/TXT file of numbers.",
+headL:"Head position",diskL:"Disk cylinders",dirL:"Initial direction",up:"Up ↑ (toward max)",down:"Down ↓ (toward 0)",
+seekL:"Seek ms/cylinder",rotL:"Avg rotational ms",trL:"Transfer ms/request",algoL:"Displayed algorithm:",
+run:"Compute schedule",classic:"Textbook example",rand:"Random queue (20)",upload:"Upload CSV/TXT",
+convHint:"Stated conventions: SCAN reaches the physical disk end before reversing (when requests remain on the other side); LOOK reverses at the last request. C-SCAN/C-LOOK: the return jump counts in head movement because the head really travels it. SSTF ties go to the smaller cylinder. Wait = cumulative head movement before that request is served. Total time is an estimate from your inputs: seek + rotation + transfer per request.",
+chartsT:"Head path & comparison",pathT:"Head path step by step (cylinder × step)",cmpT:"Total head movement per algorithm",
+cmpTableT:"All six algorithms on the same queue",cmpHint:"Ranked by least movement. “Efficiency” compares against the exact theoretical minimum for visiting all requests on a line. Careful: least movement is not always fairest — check max wait (SSTF starvation risk).",
+stepsT:"Displayed algorithm steps",logT:"Event log",
+credit:"Programmer Mortada / المبرمج مرتضى — a real project, no simulation, no fake data",contact:"Contact:",
+kTotal:"Total head movement (cyl)",kAvg:"Avg seek / request",kWait:"Avg wait (cyl)",kMaxWait:"Max wait (starvation)",
+kTime:"Estimated total time",kTput:"Estimated throughput",kEff:"Efficiency vs theoretical optimum",kBest:"Best on your queue",
+thAlgo:"Algorithm",thTotal:"Total movement",thAvg:"Avg/request",thWait:"Avg wait",thMax:"Max wait",thEff:"Efficiency",thBar:"Relative movement",
+thStep:"Step",thFrom:"From",thTo:"To (request/end)",thDist:"Distance",thCum:"Cumulative",thWaitC:"This request's wait",
+best:"Best",endMark:"disk end",jumpMark:"return jump",
+expCsv:"Export steps CSV",expJson:"Export results JSON",copy:"Copy summary",copied:"Summary copied ✓",
+emptyQ:"Queue is empty — enter at least one request",badTok:"Invalid value: ",outRange:"Request outside disk (0–",headBad:"Head position outside the disk",diskBad:"Disk size must be at least 2",tooMany:"Maximum 500 requests in-browser",negTime:"Times cannot be negative",
+loaded:"Loaded ",reqs:" requests from file",randMade:"Generated a random 20-request queue inside your disk — generated numbers for trying, not real disk measurements",
+seqL:"Service order: ",
+verdict:(a,b,c,d)=>"On your queue: "+a+" moves least ("+b+" cylinders). Displayed "+c+" moves "+d+" cylinders. Check max wait before judging — SSTF is fast but can starve a far request.",
+send:"Send",ask:"Ask Sabouna about the project or your results…",
+hello:"Hi! I am Sabouna AI 🔴 your assistant inside the Disk Scheduling Lab. Ask me what this project is, how to use it, or about your current queue results.",
+q1:"What is this project?",q2:"How do I use it?",q3:"Explain my results",q4:"Which algorithm is best?",
+unavail:"Sorry, Sabouna is currently unavailable for general questions. Try again shortly — project & data questions always work locally.",
+logRun:(a,n,t)=>"Computed "+a+" on "+n+" requests: total movement "+t+" cylinders",
+logAlgo:a=>"Displayed algorithm "+a,logLang:"Language switched to English",stale:"⚠️ Current inputs are invalid — showing the last valid result; export and copy are paused until you fix the input",emptyField:"Empty field — fill every numeric field",tooBig:"Value too large, outside the supported range",noNums:"No valid request numbers found in the file — it must contain integers only",fileBig:"File too large (1MB limit)",fixFirst:"Your current inputs are invalid, so I will not present old results as current. Fix the input first, then ask me about results 🔴"}};
+/* CORE-START */
+function schedule(algo,queue,head,maxCyl,dir){
+  const up=dir==="up", seq=[]; // {to, kind:'req'|'end'|'jump'}
+  const reqs=queue.slice();
+  if(algo==="FCFS"){reqs.forEach(r=>seq.push({to:r,kind:"req"}));}
+  else if(algo==="SSTF"){
+    const pool=reqs.slice();let cur=head;
+    while(pool.length){let bi=0,bd=Infinity;
+      for(let i=0;i<pool.length;i++){const d=Math.abs(pool[i]-cur);
+        if(d<bd||(d===bd&&pool[i]<pool[bi])){bd=d;bi=i;}}
+      cur=pool[bi];seq.push({to:cur,kind:"req"});pool.splice(bi,1);}
+  }else{
+    const asc=reqs.slice().sort((a,b)=>a-b);
+    asc.filter(r=>r===head).forEach(r=>seq.push({to:r,kind:"req"}));
+    const above=asc.filter(r=>r>head), below=asc.filter(r=>r<head);
+    const aboveDesc=above.slice().reverse(), belowDesc=below.slice().reverse();
+    if(algo==="SCAN"){
+      if(up){above.forEach(r=>seq.push({to:r,kind:"req"}));
+        if(below.length){seq.push({to:maxCyl,kind:"end"});belowDesc.forEach(r=>seq.push({to:r,kind:"req"}));}}
+      else{belowDesc.forEach(r=>seq.push({to:r,kind:"req"}));
+        if(above.length){seq.push({to:0,kind:"end"});above.forEach(r=>seq.push({to:r,kind:"req"}));}}
+    }else if(algo==="C-SCAN"){
+      if(up){above.forEach(r=>seq.push({to:r,kind:"req"}));
+        if(below.length){seq.push({to:maxCyl,kind:"end"});seq.push({to:0,kind:"jump"});below.forEach(r=>seq.push({to:r,kind:"req"}));}}
+      else{belowDesc.forEach(r=>seq.push({to:r,kind:"req"}));
+        if(above.length){seq.push({to:0,kind:"end"});seq.push({to:maxCyl,kind:"jump"});aboveDesc.forEach(r=>seq.push({to:r,kind:"req"}));}}
+    }else if(algo==="LOOK"){
+      if(up){above.forEach(r=>seq.push({to:r,kind:"req"}));belowDesc.forEach(r=>seq.push({to:r,kind:"req"}));}
+      else{belowDesc.forEach(r=>seq.push({to:r,kind:"req"}));above.forEach(r=>seq.push({to:r,kind:"req"}));}
+    }else if(algo==="C-LOOK"){
+      const first=up?above:belowDesc, second=up?below:aboveDesc;
+      first.forEach(r=>seq.push({to:r,kind:"req"}));
+      second.forEach((r,i)=>seq.push({to:r,kind:"req",jump:i===0&&first.length>0}));
+    }
+  }
+  let cur=head,cum=0;const steps=[],waits=[];
+  const clean=[];let pos=head;
+  seq.forEach(s=>{if((s.kind==="end"||s.kind==="jump")&&s.to===pos)return;clean.push(s);pos=s.to;});
+  clean.forEach((s,i)=>{const d=Math.abs(s.to-cur);cum+=d;
+    steps.push({step:i+1,from:cur,to:s.to,kind:s.kind,jump:!!s.jump,dist:d,cum:cum,wait:s.kind==="req"?cum-d:null});
+    if(s.kind==="req")waits.push(cum-d);cur=s.to;});
+  const n=queue.length;
+  return {algo:algo,steps:steps,total:cum,avg:n?cum/n:0,
+    avgWait:waits.length?waits.reduce((a,b)=>a+b,0)/waits.length:0,
+    maxWait:waits.length?Math.max.apply(null,waits):0,
+    order:clean.filter(s=>s.kind==="req").map(s=>s.to)};
+}
+function optimal(queue,head){
+  if(!queue.length)return 0;
+  const L=Math.min.apply(null,queue),R=Math.max.apply(null,queue);
+  if(head<=L)return R-head; if(head>=R)return head-L;
+  return (R-L)+Math.min(head-L,R-head);
+}
+/* CORE-END */
+function normDigits(s){return s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/،/g,",");}
+function parseQueue(){
+  const t=T[lang],raw=normDigits($("queue").value.trim());
+  if(!raw)throw new Error(t.emptyQ);
+  const toks=raw.split(/[\s,;]+/).filter(x=>x!=="");
+  if(!toks.length)throw new Error(t.emptyQ);
+  if(toks.length>500)throw new Error(t.tooMany);
+  const q=[];
+  for(const tok of toks){if(!/^-?\d+$/.test(tok))throw new Error(t.badTok+tok);q.push(parseInt(tok,10));}
+  return q;
+}
+function fmt(x,d){return Number(x).toLocaleString("en-US",{maximumFractionDigits:d==null?2:d,minimumFractionDigits:0});}
+function renderLog(){$("log").innerHTML=LOGENT.map(e=>"<div>"+(e.time.toLocaleTimeString("en-US")+" — "+(lang==="ar"?e.ar:e.en)).replace(/</g,"&lt;")+"</div>").join("");}
+function logEv(ar,en){LOGENT.unshift({time:new Date(),ar:ar,en:en||ar});LOGENT=LOGENT.slice(0,40);renderLog();}
+function compute(announce){
+  const t=T[lang];$("msg").textContent="";$("msg").className="";
+  try{
+    if(["head","disk","seekMs","rotMs","trMs"].some(id=>$(id).value.trim()===""))throw new Error(t.emptyField);
+    const disk=Number($("disk").value),head=Number($("head").value);
+    if(!Number.isInteger(disk)||disk<2)throw new Error(t.diskBad);
+    if(disk>10000000)throw new Error(t.tooBig);
+    if(!Number.isInteger(head)||head<0||head>disk-1)throw new Error(t.headBad);
+    const seekMs=Number($("seekMs").value),rotMs=Number($("rotMs").value),trMs=Number($("trMs").value);
+    if([seekMs,rotMs,trMs].some(v=>!(v>=0)||!isFinite(v)))throw new Error(t.negTime);
+    if([seekMs,rotMs,trMs].some(v=>v>1000000))throw new Error(t.tooBig);
+    const q=parseQueue();
+    for(const r of q)if(r<0||r>disk-1)throw new Error(t.outRange+(disk-1)+"): "+r);
+    const maxCyl=disk-1,dir=$("dir").value;
+    const all=ALGOS.map(a=>schedule(a,q,head,maxCyl,dir));
+    const opt=optimal(q,head);
+    all.forEach(r=>{r.eff=r.total>0?opt/r.total*100:100;
+      r.timeMs=r.total*seekMs+q.length*(rotMs+trMs);
+      r.tput=r.timeMs>0?q.length/(r.timeMs/1000):0;});
+    const ranked=all.slice().sort((a,b)=>a.total-b.total||a.maxWait-b.maxWait||a.avgWait-b.avgWait);
+    RESULT={q:q,head:head,disk:disk,dir:dir,seekMs:seekMs,rotMs:rotMs,trMs:trMs,all:all,ranked:ranked,opt:opt,cur:all.filter(r=>r.algo===ALGO)[0]};
+    INVALID=false;$("staleBanner").hidden=true;
+    render();
+    if(announce)logEv(T.ar.logRun(ALGO,q.length,RESULT.cur.total),T.en.logRun(ALGO,q.length,RESULT.cur.total));
+  }catch(e){INVALID=true;$("msg").textContent=e.message;$("msg").className="err";
+    if(RESULT){RESULT.cur=RESULT.all.filter(r=>r.algo===ALGO)[0];render();
+      $("staleBanner").textContent=t.stale;$("staleBanner").hidden=false;}}
+}
+function render(){
+  const t=T[lang],R=RESULT;if(!R)return;const c=R.cur,best=R.ranked[0];
+  const kpis=[[fmt(c.total,0),t.kTotal+" · "+ALGO,""],[fmt(c.avg),t.kAvg,""],[fmt(c.avgWait),t.kWait,""],
+    [fmt(c.maxWait,0),t.kMaxWait,c.maxWait>Math.max(1,c.avgWait*2)?"warn":""],
+    [fmt(c.timeMs)+" ms",t.kTime,""],[c.timeMs>0?fmt(c.tput,1)+" req/s":"—",t.kTput,""],
+    [fmt(c.eff,1)+"%",t.kEff+" ("+fmt(R.opt,0)+")",c.eff>=90?"good":""],
+    [best.algo+" · "+fmt(best.total,0),t.kBest,"good"]];
+  $("kpis").innerHTML=kpis.map(k=>'<div class="kpi '+k[2]+'"><b>'+k[0]+'</b><span>'+k[1]+'</span></div>').join("");
+  $("verdict").textContent=t.verdict(best.algo,fmt(best.total,0),ALGO,fmt(c.total,0));
+  $("seq").textContent=t.seqL+R.head+" → "+c.steps.map(s=>s.to+(s.kind==="end"?" ("+t.endMark+")":(s.kind==="jump"||s.jump)?" ("+t.jumpMark+")":"")).join(" → ");
+  const maxT=Math.max.apply(null,R.all.map(r=>r.total))||1;
+  $("cmpTbl").innerHTML="<tr><th>#</th><th>"+t.thAlgo+"</th><th>"+t.thTotal+"</th><th>"+t.thAvg+"</th><th>"+t.thWait+"</th><th>"+t.thMax+"</th><th>"+t.thEff+"</th><th>"+t.thBar+"</th></tr>"+
+    R.ranked.map((r,i)=>'<tr class="'+(r.total===best.total&&r.maxWait===best.maxWait?"best":"")+'"><td>'+(i+1)+'</td><td><b>'+r.algo+'</b>'+(r.total===best.total&&r.maxWait===best.maxWait?' <span class="badge">'+t.best+'</span>':"")+"</td><td>"+fmt(r.total,0)+"</td><td>"+fmt(r.avg)+"</td><td>"+fmt(r.avgWait)+"</td><td>"+fmt(r.maxWait,0)+"</td><td>"+fmt(r.eff,1)+'%</td><td><div class="bar"><i style="width:'+(r.total/maxT*100)+'%"></i></div></td></tr>').join("");
+  $("stepsTbl").innerHTML="<tr><th>"+t.thStep+"</th><th>"+t.thFrom+"</th><th>"+t.thTo+"</th><th>"+t.thDist+"</th><th>"+t.thCum+"</th><th>"+t.thWaitC+"</th></tr>"+
+    c.steps.map(s=>"<tr><td>"+s.step+"</td><td>"+s.from+"</td><td>"+s.to+(s.kind==="end"?" ("+t.endMark+")":(s.kind==="jump"||s.jump)?" ("+t.jumpMark+")":"")+"</td><td>"+s.dist+"</td><td>"+s.cum+"</td><td>"+(s.wait==null?"—":s.wait)+"</td></tr>").join("");
+  drawPath();drawCmp();
+}
+function setupCanvas(cv){const dpr=window.devicePixelRatio||1,r=cv.getBoundingClientRect();
+  cv.width=Math.max(200,r.width)*dpr;cv.height=300*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
+  return {x:x,w:Math.max(200,r.width),h:300};}
+drawPath.token=0;
+function drawPath(){
+  const R=RESULT;if(!R)return;const {x,w,h}=setupCanvas($("path"));
+  const padL=44,padR=16,padT=18,padB=34,W=w-padL-padR,H=h-padT-padB,maxC=R.disk-1;
+  const pts=[{to:R.head,kind:"head"}].concat(R.cur.steps);
+  x.strokeStyle="rgba(148,163,255,.25)";x.fillStyle="#aebadd";x.font="11px system-ui";x.lineWidth=1;
+  for(let i=0;i<=4;i++){const cyl=Math.round(maxC*i/4),px=padL+W*i/4;
+    x.beginPath();x.moveTo(px,padT);x.lineTo(px,padT+H);x.stroke();
+    x.fillText(String(cyl),px-8,h-12);}
+  const X=c=>padL+(maxC?c/maxC:0)*W, Y=i=>padT+(pts.length>1?i/(pts.length-1):0)*H;
+  const token=++drawPath.token;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const t0=performance.now();
+  (function frame(now){if(token!==drawPath.token)return;
+    const p=reduced?1:Math.min(1,(now-t0)/700);
+    x.clearRect(0,0,w,h);
+    x.strokeStyle="rgba(148,163,255,.25)";x.fillStyle="#aebadd";x.lineWidth=1;
+    const seenTick={};
+    for(let i=0;i<=4;i++){const cyl=Math.round(maxC*i/4);if(seenTick[cyl])continue;seenTick[cyl]=1;const px=padL+W*i/4;
+      x.beginPath();x.moveTo(px,padT);x.lineTo(px,padT+H);x.stroke();x.fillText(String(cyl),px-8,h-12);}
+    const upto=Math.max(1,Math.floor((pts.length-1)*p));
+    const grad=x.createLinearGradient(padL,0,padL+W,0);grad.addColorStop(0,"#38bdf8");grad.addColorStop(.6,"#a78bfa");grad.addColorStop(1,"#f87171");
+    x.strokeStyle=grad;x.lineWidth=2.6;x.beginPath();
+    pts.slice(0,upto+1).forEach((s,i)=>{i?x.lineTo(X(s.to),Y(i)):x.moveTo(X(s.to),Y(i));});x.stroke();
+    pts.slice(0,upto+1).forEach((s,i)=>{x.beginPath();
+      x.fillStyle=s.kind==="head"?"#fbbf24":s.kind==="req"?"#22d3ee":"#f87171";
+      x.arc(X(s.to),Y(i),s.kind==="head"?5:4,0,7);x.fill();
+      if(pts.length<=26){x.fillStyle="#dbe4ff";const lx=X(s.to)>w-52?X(s.to)-30:X(s.to)+7;x.fillText(String(s.to),lx,Y(i)+3);}});
+    if(p<1)requestAnimationFrame(frame);
+  })(t0);
+}
+drawCmp.token=0;
+function drawCmp(){
+  const R=RESULT;if(!R)return;const {x,w,h}=setupCanvas($("cmp"));
+  const padL=64,padR=52,padT=14,padB=14,W=w-padL-padR,H=h-padT-padB;
+  const maxT=Math.max.apply(null,R.all.map(r=>r.total))||1,bh=H/R.all.length;
+  x.font="12px system-ui";
+  const token=++drawCmp.token,reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,t0=performance.now();
+  (function frame(now){if(token!==drawCmp.token)return;
+   const p=reduced?1:Math.min(1,(now-t0)/600),ease=1-Math.pow(1-p,3);
+   x.clearRect(0,0,w,h);
+  R.all.forEach((r,i)=>{const y=padT+i*bh+bh*.22,bwid=Math.max(2,r.total/maxT*W*ease);
+    x.fillStyle="#dbe4ff";x.fillText(r.algo,6,y+bh*.34);
+    const g=x.createLinearGradient(padL,0,padL+W,0);
+    if(r.algo===ALGO){g.addColorStop(0,"#0284c7");g.addColorStop(1,"#8b5cf6");}
+    else{g.addColorStop(0,"rgba(56,189,248,.45)");g.addColorStop(1,"rgba(167,139,250,.45)");}
+    x.fillStyle=g;x.beginPath();
+    if(x.roundRect)x.roundRect(padL,y,bwid,bh*.52,6);else x.rect(padL,y,bwid,bh*.52);
+    x.fill();x.fillStyle="#eef2ff";x.fillText(String(r.total),Math.min(padL+bwid+7,w-44),y+bh*.38);});
+   if(p<1)requestAnimationFrame(frame);})(t0);
+}
+function download(name,text,type){const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([text],{type:type}));a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+function applyLang(){
+  const t=T[lang];document.documentElement.lang=lang;document.documentElement.dir=t.dir;
+  document.querySelectorAll("[data-i]").forEach(el=>{const k=el.getAttribute("data-i");if(t[k]!=null)el.innerHTML=t[k];});
+  $("langBtn").textContent=t.langBtn;$("runBtn").textContent=t.run;$("classicBtn").textContent=t.classic;
+  $("randBtn").textContent=t.rand;$("expCsv").textContent=t.expCsv;$("expJson").textContent=t.expJson;
+  $("copyBtn").textContent=t.copy;$("sabSend").textContent=t.send;$("sabInput").placeholder=t.ask;
+  $("sabQuick").innerHTML=[t.q1,t.q2,t.q3,t.q4].map(q=>"<button>"+q+"</button>").join("");
+  $("sabQuick").querySelectorAll("button").forEach(b=>b.onclick=()=>askSab(b.textContent));
+  $("sabInput").setAttribute("aria-label",t.ask);
+  $("sabClose").setAttribute("aria-label",lang==="ar"?"إغلاق":"Close");
+  $("queue").setAttribute("aria-label",lang==="ar"?"طابور الطلبات":"Request queue");
+  $("algos").setAttribute("aria-label",lang==="ar"?"الخوارزمية":"Algorithm");
+  $("path").setAttribute("aria-label",lang==="ar"?"مسار حركة الرأس":"Head movement path");
+  $("cmp").setAttribute("aria-label",lang==="ar"?"مقارنة الخوارزميات":"Algorithm comparison");
+  if(!greetEl)greetEl=addMsg(t.hello,"bot");else greetEl.textContent=t.hello;
+  renderLog();
+  compute(false);
+}
+$("algos").innerHTML=ALGOS.map(a=>'<button class="algo'+(a===ALGO?" on":"")+'" data-a="'+a+'" aria-pressed="'+(a===ALGO)+'">'+a+'</button>').join("");
+$("algos").querySelectorAll(".algo").forEach(b=>b.onclick=()=>{ALGO=b.dataset.a;
+  $("algos").querySelectorAll(".algo").forEach(x=>{x.classList.toggle("on",x.dataset.a===ALGO);x.setAttribute("aria-pressed",x.dataset.a===ALGO);});
+  compute(false);if(!INVALID)logEv(T.ar.logAlgo(ALGO),T.en.logAlgo(ALGO));});
+$("runBtn").onclick=()=>compute(true);
+["queue","head","disk","dir","seekMs","rotMs","trMs"].forEach(id=>{$(id).addEventListener("input",()=>compute(false));$(id).addEventListener("change",()=>compute(false));});
+$("classicBtn").onclick=()=>{$("queue").value="98, 183, 37, 122, 14, 124, 65, 67";$("head").value=53;$("disk").value=200;$("dir").value="up";$("seekMs").value=0.08;$("rotMs").value=4.17;$("trMs").value=0.5;compute(true);};
+$("randBtn").onclick=()=>{const disk=Number($("disk").value);
+  if(!Number.isInteger(disk)||disk<2||disk>10000000){$("msg").textContent=T[lang].diskBad;$("msg").className="err";return;}
+  const q=Array.from({length:20},()=>Math.floor(Math.random()*disk));
+  $("queue").value=q.join(", ");compute(true);
+  if(!INVALID){$("msg").textContent=T[lang].randMade;$("msg").className="ok";}};
+$("file").onchange=e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>1048576){$("msg").textContent=T[lang].fileBig;$("msg").className="err";return;}
+  f.text().then(txt=>{const toks=normDigits(txt).split(/[\s,;]+/).filter(x=>x!=="");
+    if(!toks.length)throw new Error(T[lang].noNums);
+    for(const tok of toks)if(!/^-?\d+$/.test(tok))throw new Error(T[lang].badTok+tok);
+    const disk=Number($("disk").value);
+    if(Number.isInteger(disk)&&disk>=2)for(const tok of toks){const v=parseInt(tok,10);
+      if(v<0||v>disk-1)throw new Error(T[lang].outRange+(disk-1)+"): "+v);}
+    $("queue").value=toks.join(", ");compute(true);
+    if(!INVALID){$("msg").textContent=T[lang].loaded+toks.length+T[lang].reqs;$("msg").className="ok";}
+  }).catch(err=>{$("msg").textContent=err.message;$("msg").className="err";});};
+$("uploadLbl").addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();$("file").click();}});
+$("expCsv").onclick=()=>{if(!RESULT||INVALID)return;const c=RESULT.cur;
+  download("disk-scheduling-"+ALGO+".csv","step,from,to,kind,distance,cumulative,wait\n"+
+    c.steps.map(s=>[s.step,s.from,s.to,s.kind,s.dist,s.cum,s.wait==null?"":s.wait].join(",")).join("\n"),"text/csv");};
+$("expJson").onclick=()=>{if(!RESULT||INVALID)return;const R=RESULT;
+  download("disk-scheduling-results.json",JSON.stringify({queue:R.q,head:R.head,diskCylinders:R.disk,direction:R.dir,
+    seekMsPerCylinder:R.seekMs,rotationalMs:R.rotMs,transferMs:R.trMs,optimalMovement:R.opt,
+    algorithms:R.all.map(r=>({algorithm:r.algo,order:r.order,totalMovement:r.total,avgSeek:r.avg,avgWait:r.avgWait,maxWait:r.maxWait,efficiencyPct:r.eff,estimatedTimeMs:r.timeMs}))},null,2),"application/json");};
+$("copyBtn").onclick=async()=>{if(!RESULT||INVALID)return;const R=RESULT,c=R.cur,b=R.ranked[0];
+  const s="Disk Scheduling Lab — "+ALGO+": total "+c.total+" cyl, avg "+c.avg.toFixed(2)+", max wait "+c.maxWait+
+    ", efficiency "+c.eff.toFixed(1)+"%. Best: "+b.algo+" ("+b.total+" cyl). Queue: "+R.q.join(",")+" head "+R.head+" disk "+R.disk+
+    " — Programmer Mortada / المبرمج مرتضى https://murtaza-omr.github.io/disk-scheduling-seek-lab/";
+  try{await navigator.clipboard.writeText(s);$("copyMsg").textContent=T[lang].copied;$("copyMsg").className="ok";}
+  catch(e){$("copyMsg").textContent=s;$("copyMsg").className="err";}};
+$("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();logEv(T.ar.logLang,T.en.logLang);};
+let rsz;window.addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>{drawPath();drawCmp();},160);});
+/* ---------- Sabouna assistant ---------- */
+const sabBtn=$("sabBtn"),sabPanel=$("sabPanel");
+function addMsg(text,who){const d=document.createElement("div");d.className="msg "+who;d.textContent=text;
+  $("sabMsgs").appendChild(d);$("sabMsgs").scrollTop=$("sabMsgs").scrollHeight;return d;}
+sabBtn.onclick=()=>{const open=sabPanel.classList.toggle("open");sabBtn.setAttribute("aria-expanded",open);
+  if(open)$("sabInput").focus();};
+$("sabClose").onclick=()=>{sabPanel.classList.remove("open");sabBtn.setAttribute("aria-expanded","false");sabBtn.focus();};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&sabPanel.classList.contains("open"))$("sabClose").click();});
+function moveEyes(e){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;document.querySelectorAll(".pupil").forEach(p=>{
+  const r=p.parentElement.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  const a=Math.atan2(e.clientY-cy,e.clientX-cx),d=Math.min(3,Math.hypot(e.clientX-cx,e.clientY-cy)/40);
+  p.style.transform="translate("+(Math.cos(a)*d)+"px,"+(Math.sin(a)*d)+"px)";});}
+document.addEventListener("pointermove",moveEyes);document.addEventListener("pointerdown",moveEyes);
+function localAnswer(q){
+  const s=q.toLowerCase(),ar=lang==="ar",has=(...ws)=>ws.some(w=>s.includes(w)),R=RESULT;
+  if(has("تواصل","contact","انستغرام","instagram","هاتف","phone"))
+    return "Instagram @hd34 · https://instagram.com/hd34 · +17633422732 · +447576061496";
+  if(has("من صنع","من طور","who made","who developed","المبرمج"))
+    return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى / Programmer Mortada 🔴":"I and this project were made by Programmer Mortada / المبرمج مرتضى 🔴";
+  if(has("اسمك","من انت","من أنت","your name","who are you"))
+    return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
+  if(has("أفضل","افضل","best","which algorithm","أي خوارزمية","اي خوارزمية")){
+    if(INVALID||!R)return T[lang].fixFirst;
+    const b=R.ranked[0],fair=R.all.slice().sort((x,y)=>x.maxWait-y.maxWait)[0];
+    return ar?"على طابورك: الأقل حركة "+b.algo+" ("+b.total+" أسطوانة)، والأعدل بأقل أقصى انتظار "+fair.algo+" ("+fair.maxWait+"). عموماً SCAN/LOOK توازن جيد، وC-SCAN/C-LOOK أعدل للانتظار، وSSTF سريعة لكنها قد تجوّع طلباً بعيداً، وFCFS عادلة بالترتيب لكنها الأطول حركة غالباً."
+      :"On your queue: least movement is "+b.algo+" ("+b.total+" cyl); fairest by max wait is "+fair.algo+" ("+fair.maxWait+"). In general SCAN/LOOK balance well, C-SCAN/C-LOOK are fairer, SSTF is fast but can starve a far request, and FCFS is order-fair but usually moves most.";}
+  if(has("لوحة","مؤشر","dashboard","indicator"))
+    return ar?"مؤشرات اللوحة: إجمالي حركة الرأس، متوسط البحث، متوسط وأقصى انتظار، الوقت التقديري من أزمنتك، الإنتاجية، الكفاءة مقابل الأمثل النظري الدقيق، وأفضل خوارزمية على طابورك — كلها محسوبة من مدخلاتك لحظياً."
+      :"Dashboard indicators: total head movement, avg seek, avg & max wait, estimated time from your timing inputs, throughput, efficiency vs the exact theoretical optimum, and the best algorithm on your queue — all computed live from your inputs.";
+  if(has("scan","sstf","fcfs","خوارزم","algorithm")||/\blook\b/.test(s))
+    return ar?"FCFS بترتيب الوصول. SSTF الأقرب دائماً (خطر تجويع). SCAN يمسح لنهاية القرص وينعكس. LOOK مثله لكن ينعكس عند آخر طلب. C-SCAN/C-LOOK يخدمان باتجاه واحد ثم يقفزان للبداية لانتظار أعدل. جرّبها كلها على نفس الطابور في جدول المقارنة."
+      :"FCFS serves in arrival order. SSTF always takes the nearest (starvation risk). SCAN sweeps to the disk end and reverses. LOOK reverses at the last request. C-SCAN/C-LOOK serve one direction then jump back for fairer waits. Try all of them on the same queue in the comparison table.";
+  if(has("نتائج","نتيجتي","my results","explain my","اشرح نتائج")){
+    if(INVALID||!R)return T[lang].fixFirst;
+    const c=R.cur,b=R.ranked[0];
+    return ar?"على طابورك الحالي ("+R.q.length+" طلباً، رأس "+R.head+"، قرص "+R.disk+"): المعروضة "+c.algo+" حركتها "+c.total+" أسطوانة، متوسط الانتظار "+c.avgWait.toFixed(1)+" وأقصاه "+c.maxWait+"، وكفاءتها "+c.eff.toFixed(1)+"٪ مقابل أمثل نظري "+R.opt+". الأفضل حركةً: "+b.algo+" بـ"+b.total+" أسطوانة. الوقت التقديري "+c.timeMs.toFixed(1)+"ms."
+      :"On your current queue ("+R.q.length+" requests, head "+R.head+", disk "+R.disk+"): displayed "+c.algo+" moves "+c.total+" cylinders, avg wait "+c.avgWait.toFixed(1)+", max wait "+c.maxWait+", efficiency "+c.eff.toFixed(1)+"% vs theoretical optimum "+R.opt+". Least movement: "+b.algo+" at "+b.total+" cylinders. Estimated time "+c.timeMs.toFixed(1)+" ms.";}
+  if(has("كيف أستخدم","كيف استخدم","شلون أستخدم","شلون استخدم","طريقة الاستخدام","how do i use","how to use","استخدام المشروع"))
+    return ar?"١) اكتب أسطوانات الطلبات أو ارفع ملفاً. ٢) حدّد موضع الرأس وحجم القرص والاتجاه. ٣) اختر خوارزمية لعرض مسارها وخطواتها، وقارن الست في الجدول. ٤) عدّل أزمنة البحث/الدوران/النقل لتقدير الوقت والإنتاجية، وصدّر CSV/JSON."
+      :"1) Type request cylinders or upload a file. 2) Set head position, disk size and direction. 3) Pick an algorithm to see its path and steps, and compare all six in the table. 4) Adjust seek/rotation/transfer times for time & throughput estimates, and export CSV/JSON.";
+  if(has("ما هذا","شنو هذا","what is this","ما المشروع","عن المشروع"))
+    return ar?"هذا مختبر جدولة قرص التخزين من المبرمج مرتضى 🔴 يحسب فعلياً كيف يخدم رأس القرص طابور طلباتك بست خوارزميات: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK، مع إجمالي الحركة والانتظار والكفاءة مقابل الأمثل النظري. بياناتك تبقى على جهازك؛ أسئلتك العامة فقط تذهب لخادم صابونة."
+      :"This is the Disk Scheduling & Seek Lab by Programmer Mortada 🔴 It really computes how a disk head serves your request queue with six algorithms — FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK — with total movement, waiting and efficiency vs the theoretical optimum. Your data stays on your device; only general questions go to the Sabouna server.";
+  return null;
+}
+async function askSab(q){
+  q=(q||"").trim();if(!q)return;
+  const local=localAnswer(q);
+  addMsg(q,"me");$("sabInput").value="";
+  if(local){addMsg(local,"bot");return;}
+  if(sabBusy){addMsg(lang==="ar"?"لحظة، أنا أجاوب على سؤالك السابق 🔴":"One moment, I am answering your previous question 🔴","bot");return;}
+  sabBusy=true;$("sabSend").disabled=true;
+  const typing=addMsg("","bot");typing.innerHTML='<span class="typing"><i></i><i></i><i></i></span>';
+  let timer=null;
+  try{
+    const ctrl=new AbortController();timer=setTimeout(()=>ctrl.abort(),30000);
+    const res=await fetch("https://sabouna-ai-production.up.railway.app/api/assistant/chat",{
+      method:"POST",headers:{"Content-Type":"application/json"},signal:ctrl.signal,
+      body:JSON.stringify({message:q,project:"disk-scheduling-seek-lab",lang:lang,history:history.slice(-10)})});
+    const data=await res.json().catch(()=>({}));
+    clearTimeout(timer);
+    typing.remove();
+    if(res.ok&&data.reply){addMsg(data.reply,"bot");
+      history.push({role:"user",content:q},{role:"assistant",content:data.reply});}
+    else addMsg(data.error||T[lang].unavail,"bot");
+  }catch(e){if(timer)clearTimeout(timer);typing.remove();addMsg(T[lang].unavail,"bot");}
+  sabBusy=false;$("sabSend").disabled=false;
+  history=history.slice(-20);
+}
+$("sabSend").onclick=()=>askSab($("sabInput").value);
+$("sabInput").addEventListener("keydown",e=>{if(e.key==="Enter")askSab($("sabInput").value);});
+applyLang();logEv(T.ar.logRun(ALGO,RESULT?RESULT.q.length:0,RESULT?RESULT.cur.total:0),T.en.logRun(ALGO,RESULT?RESULT.q.length:0,RESULT?RESULT.cur.total:0));
+</script></body></html>
