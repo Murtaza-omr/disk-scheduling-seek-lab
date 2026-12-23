@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مختبر جدولة قرص التخزين وحركة رأس القراءة | Disk Scheduling & Seek Lab — المبرمج مرتضى</title>
-<meta name="description" content="جدولة قرص حقيقية بالمتصفح: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK على طابور طلباتك. Real disk scheduling by Programmer Mortada.">
+<title>مختبر جدولة قرص التخزين وحركة رأس القراءة | Disk Scheduling & Seek Lab — المطور مرتضى</title>
+<meta name="description" content="جدولة قرص حقيقية بالمتصفح: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK على طابور طلباتك. Real disk scheduling by Developer Mortada.">
 <style>
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#060a18;color:#eef2ff;min-height:100vh;overflow-x:hidden}
 body:before{content:"";position:fixed;inset:0;background:radial-gradient(700px 420px at 85% -5%,rgba(14,165,233,.4),transparent 60%),radial-gradient(650px 420px at 5% 10%,rgba(139,92,246,.38),transparent 60%),radial-gradient(600px 500px at 50% 110%,rgba(239,68,68,.2),transparent 60%),#060a18;z-index:-2}
@@ -130,7 +130,7 @@ convHint:"اتفاقيات معلنة: SCAN يصل لنهاية القرص ال�
 chartsT:"مسار حركة الرأس والمقارنة",pathT:"مسار الرأس خطوة بخطوة (الأسطوانة × الخطوة)",cmpT:"إجمالي حركة الرأس لكل خوارزمية",
 cmpTableT:"مقارنة الخوارزميات الست على نفس الطابور",cmpHint:"مرتبة من الأقل حركة. «الكفاءة» تقارن بالحد الأدنى النظري الدقيق لزيارة كل الطلبات على خط واحد. انتبه: الأقل حركة ليس دائماً الأعدل — راجع أقصى انتظار (خطر التجويع في SSTF).",
 stepsT:"خطوات الخوارزمية المعروضة",logT:"سجل الأحداث",
-credit:"المبرمج مرتضى / Programmer Mortada — مشروع حقيقي، لا محاكاة ولا بيانات وهمية",contact:"للتواصل:",
+credit:"المطور مرتضى / Developer Mortada — مشروع حقيقي، لا محاكاة ولا بيانات وهمية",contact:"للتواصل:",
 kTotal:"إجمالي حركة الرأس (أسطوانة)",kAvg:"متوسط البحث/طلب",kWait:"متوسط الانتظار (أسطوانة)",kMaxWait:"أقصى انتظار (تجويع)",
 kTime:"الوقت الكلي التقديري",kTput:"الإنتاجية التقديرية",kEff:"الكفاءة مقابل الأمثل النظري",kBest:"الأفضل على طابورك",
 thAlgo:"الخوارزمية",thTotal:"إجمالي الحركة",thAvg:"متوسط/طلب",thWait:"متوسط انتظار",thMax:"أقصى انتظار",thEff:"الكفاءة",thBar:"الحركة النسبية",
@@ -158,7 +158,7 @@ convHint:"Stated conventions: SCAN reaches the physical disk end before reversin
 chartsT:"Head path & comparison",pathT:"Head path step by step (cylinder × step)",cmpT:"Total head movement per algorithm",
 cmpTableT:"All six algorithms on the same queue",cmpHint:"Ranked by least movement. “Efficiency” compares against the exact theoretical minimum for visiting all requests on a line. Careful: least movement is not always fairest — check max wait (SSTF starvation risk).",
 stepsT:"Displayed algorithm steps",logT:"Event log",
-credit:"Programmer Mortada / المبرمج مرتضى — a real project, no simulation, no fake data",contact:"Contact:",
+credit:"Developer Mortada / المطور مرتضى — a real project, no simulation, no fake data",contact:"Contact:",
 kTotal:"Total head movement (cyl)",kAvg:"Avg seek / request",kWait:"Avg wait (cyl)",kMaxWait:"Max wait (starvation)",
 kTime:"Estimated total time",kTput:"Estimated throughput",kEff:"Efficiency vs theoretical optimum",kBest:"Best on your queue",
 thAlgo:"Algorithm",thTotal:"Total movement",thAvg:"Avg/request",thWait:"Avg wait",thMax:"Max wait",thEff:"Efficiency",thBar:"Relative movement",
@@ -397,7 +397,7 @@ $("expJson").onclick=()=>{if(!RESULT||INVALID)return;const R=RESULT;
 $("copyBtn").onclick=async()=>{if(!RESULT||INVALID)return;const R=RESULT,c=R.cur,b=R.ranked[0];
   const s="Disk Scheduling Lab — "+ALGO+": total "+c.total+" cyl, avg "+c.avg.toFixed(2)+", max wait "+c.maxWait+
     ", efficiency "+c.eff.toFixed(1)+"%. Best: "+b.algo+" ("+b.total+" cyl). Queue: "+R.q.join(",")+" head "+R.head+" disk "+R.disk+
-    " — Programmer Mortada / المبرمج مرتضى https://murtaza-omr.github.io/disk-scheduling-seek-lab/";
+    " — Developer Mortada / المطور مرتضى https://murtaza-omr.github.io/disk-scheduling-seek-lab/";
   try{await navigator.clipboard.writeText(s);$("copyMsg").textContent=T[lang].copied;$("copyMsg").className="ok";}
   catch(e){$("copyMsg").textContent=s;$("copyMsg").className="err";}};
 $("langBtn").onclick=()=>{lang=lang==="ar"?"en":"ar";applyLang();logEv(T.ar.logLang,T.en.logLang);};
@@ -420,7 +420,7 @@ function localAnswer(q){
   if(has("تواصل","contact","انستغرام","instagram","هاتف","phone"))
     return "Instagram @hd34 · https://instagram.com/hd34 · +17633422732 · +447576061496";
   if(has("من صنع","من طور","who made","who developed","المبرمج"))
-    return ar?"صنعني وطوّر هذا المشروع المبرمج مرتضى / Programmer Mortada 🔴":"I and this project were made by Programmer Mortada / المبرمج مرتضى 🔴";
+    return ar?"صنعني وطوّر هذا المشروع المطور مرتضى / Developer Mortada 🔴":"I and this project were made by Developer Mortada / المطور مرتضى 🔴";
   if(has("اسمك","من انت","من أنت","your name","who are you"))
     return ar?"أنا صابونة AI 🔴 مساعدك داخل هذا المشروع.":"I am Sabouna AI 🔴 your assistant inside this project.";
   if(has("أفضل","افضل","best","which algorithm","أي خوارزمية","اي خوارزمية")){
@@ -443,8 +443,8 @@ function localAnswer(q){
     return ar?"١) اكتب أسطوانات الطلبات أو ارفع ملفاً. ٢) حدّد موضع الرأس وحجم القرص والاتجاه. ٣) اختر خوارزمية لعرض مسارها وخطواتها، وقارن الست في الجدول. ٤) عدّل أزمنة البحث/الدوران/النقل لتقدير الوقت والإنتاجية، وصدّر CSV/JSON."
       :"1) Type request cylinders or upload a file. 2) Set head position, disk size and direction. 3) Pick an algorithm to see its path and steps, and compare all six in the table. 4) Adjust seek/rotation/transfer times for time & throughput estimates, and export CSV/JSON.";
   if(has("ما هذا","شنو هذا","what is this","ما المشروع","عن المشروع"))
-    return ar?"هذا مختبر جدولة قرص التخزين من المبرمج مرتضى 🔴 يحسب فعلياً كيف يخدم رأس القرص طابور طلباتك بست خوارزميات: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK، مع إجمالي الحركة والانتظار والكفاءة مقابل الأمثل النظري. بياناتك تبقى على جهازك؛ أسئلتك العامة فقط تذهب لخادم صابونة."
-      :"This is the Disk Scheduling & Seek Lab by Programmer Mortada 🔴 It really computes how a disk head serves your request queue with six algorithms — FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK — with total movement, waiting and efficiency vs the theoretical optimum. Your data stays on your device; only general questions go to the Sabouna server.";
+    return ar?"هذا مختبر جدولة قرص التخزين من المطور مرتضى 🔴 يحسب فعلياً كيف يخدم رأس القرص طابور طلباتك بست خوارزميات: FCFS وSSTF وSCAN وC-SCAN وLOOK وC-LOOK، مع إجمالي الحركة والانتظار والكفاءة مقابل الأمثل النظري. بياناتك تبقى على جهازك؛ أسئلتك العامة فقط تذهب لخادم صابونة."
+      :"This is the Disk Scheduling & Seek Lab by Developer Mortada 🔴 It really computes how a disk head serves your request queue with six algorithms — FCFS, SSTF, SCAN, C-SCAN, LOOK, C-LOOK — with total movement, waiting and efficiency vs the theoretical optimum. Your data stays on your device; only general questions go to the Sabouna server.";
   return null;
 }
 async function askSab(q){

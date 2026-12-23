@@ -1,6 +1,6 @@
 # مختبر جدولة قرص التخزين وحركة رأس القراءة | Disk Scheduling & Seek Lab
 
-**المبرمج مرتضى / Programmer Mortada** — هندسة كمبيوتر | Computer Engineering
+**المطور مرتضى / Developer Mortada** — هندسة كمبيوتر | Computer Engineering
 
 جدولة قرص حقيقية في المتصفح مثل مختبرات أنظمة تشغيل الجامعات الأمريكية: ست خوارزميات
 (FCFS / SSTF / SCAN / C-SCAN / LOOK / C-LOOK) على طابور طلباتك أنت، مع لوحة تحكم
@@ -47,4 +47,4 @@ your inputs.
 - Instagram: [@hd34](https://instagram.com/hd34)
 - Phone / WhatsApp: [+17633422732](tel:+17633422732) · [+447576061496](tel:+447576061496)
 
-المبرمج مرتضى / Programmer Mortada
+المطور مرتضى / Developer Mortada
